@@ -1,0 +1,10 @@
+{
+  "best_epoch": 39,
+  "best_valid_loss": -15.554198528542129,
+  "device": "mps",
+  "parameters": 1291829,
+  "train_origins": 2014275,
+  "valid_loss": -15.554198528542129,
+  "valid_min_ade_m": 0.35734204775937645,
+  "valid_min_fde_m": 1.0830984904144525
+}

@@ -1,0 +1,23 @@
+initial_conditions:
+  pursuer_position: [1360.219787, -2729.83516, 400.0]
+  pursuer_velocity: [-6.164907, 98.062084, 27.382870]
+  evader_position: [1000.0, 3000.0, 2000.0]
+  evader_velocity: [78.446454, -58.834841, -19.611614]
+  destination: [5000.0, 0.0, 1000.0]
+  spawn_distance: [3000.0, 6000.0]
+  spawn_altitude: [100.0, 3000.0]
+  min_separation: 1000.0
+  evader_speed_ratio: 0.98039216
+  pursuer_distance_ratio: 0.9
+  max_heading_offset: 30.0
+
+simulation:
+  evasion_gain: 80.0
+  destination_gain: 70.0
+  navigation_constant: 4.0
+  intercept_radius: 5.0
+  arrival_radius: 50.0
+  evasion_range: 800.0
+  pursuer_max_acceleration: 80.0
+  evader_max_acceleration: 40.0
+  seeker_half_angle: 45.0

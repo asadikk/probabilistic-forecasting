@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+.DS_Store
+.vscode/
+data/runs/*.csv
+!data/runs/run_1.csv
+!data/runs/run_2.csv
+!data/runs/run_3.csv
+!data/runs/run_4.csv
+!data/runs/run_5.csv
+forecaster/cache/

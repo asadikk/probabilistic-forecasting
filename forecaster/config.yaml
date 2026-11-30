@@ -1,0 +1,46 @@
+# Forecaster settings. Relative paths are relative to this file.
+
+paths:
+  runs_dir: ../data/runs                       # run_<id>.csv written by point_mass
+  splits: ../data/runs/splits/splits.csv       # run_id -> train / valid / test
+  simulator_config: ../point_mass/config.yaml  # read (not imported) to recognise the configured reference run
+  cache: cache/runs.npz                        # compact float32 copy of the runs, rebuilt when the split changes
+  output_dir: outputs
+
+data:
+  hertz: 10                         # every run must be sampled at this rate
+  history_seconds: 2.0              # observed past: evader + pursuer states, both endpoints included
+  future_seconds: 3.0               # predicted future of the evader
+  exclude_runs: [1, 2, 3, 4, 5]     # legacy runs (15 Hz, different time limit)
+
+splits:                             # whole runs, assigned before any windowing
+  seed: 20261128
+  train: 0.8
+  valid: 0.1                        # early stopping and checkpoint selection
+  test: 0.1                         # final evaluation only
+
+model:
+  modes: 3                          # trajectories returned per forecast
+  d_model: 128
+  heads: 4
+  encoder_layers: 3
+  decoder_layers: 2
+  dropout: 0.1
+
+training:
+  device: auto                      # auto = cuda, then Apple GPU (mps), then cpu
+  seed: 7
+  batch_size: 512
+  max_epochs: 40
+  samples_per_epoch: 400000         # random train windows drawn per epoch
+  learning_rate: 0.0007
+  weight_decay: 0.01
+  warmup_steps: 500
+  patience: 6                       # epochs without validation improvement before stopping
+  classification_weight: 1.0        # weight of the mode-probability loss
+  valid_stride: 5                   # use every 5th validation origin (0.5 s)
+
+evaluation:
+  stride: 2                         # every 2nd test origin (0.2 s)
+  miss_threshold_m: 10.0            # a forecast misses if its best final point is further than this
+  near_pursuer_m: 800.0             # pursuer range below which the evader starts evading

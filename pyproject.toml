@@ -1,0 +1,40 @@
+# Easiest install: `pip install -r requirements.txt` (same pins). Or, with pip >= 25.1:
+#
+#     python -m pip install --group dev
+#
+
+[project]
+name = "pursuit-evasion-forecasting"
+version = "0.2.0"
+description = "Multimodal (top-3) probabilistic trajectory forecasts for a 3D evader, with a real-time replay visualizer"
+requires-python = "==3.11.*"   # tested with CPython 3.11.9
+
+[dependency-groups]
+# Tested together on CPython 3.11.9, macOS arm64.
+simulator = [
+    "numpy==2.4.6",
+    "pandas==3.0.5",
+    "PyYAML==6.0.3",
+    "matplotlib==3.11.1",
+]
+forecaster = [
+    { include-group = "simulator" },
+    "torch==2.15.0",
+]
+test = [
+    "pytest==9.2.0",
+]
+dev = [
+    { include-group = "forecaster" },
+    { include-group = "test" },
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["forecaster/src"]
+testpaths = ["forecaster/tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.pyright]
+extraPaths = ["forecaster/src", "point_mass/src"]
+venvPath = "."
+venv = ".venv"
