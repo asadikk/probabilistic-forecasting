@@ -5,6 +5,8 @@
 name = "pursuit-evasion-forecasting"
 version = "0.2.0"
 description = "Multimodal (top-3) probabilistic trajectory forecasts for a 3D evader, with a real-time replay visualizer"
+license = "MIT"
+authors = [{ name = "Amine Sadik" }]
 requires-python = "==3.11.*"   # tested with CPython 3.11.9
 
 [dependency-groups]

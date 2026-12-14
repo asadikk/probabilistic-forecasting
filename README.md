@@ -137,3 +137,7 @@ Training took about 55 minutes on an Apple M4 GPU. It uses an NVIDIA GPU (CUDA) 
 | `--duration` | 40 | Maximum simulated seconds per run |
 | `--hertz` | 10 | Integration steps per simulated second; the forecaster requires 10 Hz |
 | `--seed` | Unset | Random seed for repeatable sampled starts |
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Amine Sadik.
