@@ -1,6 +1,6 @@
-# Pursuit–Evasion Trajectory Forecasting
+# Probabilistic Trajectory Forecasting for 3D Pursuit–Evasion
 
-A Python project that predicts where an evading aircraft will be over the next **3 s**. A 3D point-mass simulator generates pursuit–evasion engagements, and a Transformer forecaster reads the last 2 s of both agents' states and returns the evader's **3 most likely trajectories**, each with a probability. An animated 3D replay re-forecasts at every step of a recorded run, so you can watch the predictions against the actual future.
+A probabilistic trajectory forecasting model that predicts where an evading aircraft will be over the next **3 s**. Rather than a single path, it returns a distribution over futures: the evader's **3 most likely trajectories**, each with a probability, and a per-step uncertainty for each one. The model is a Transformer that reads the last 2 s of both agents' states and the evader's destination. A 3D point-mass simulator generates the pursuit–evasion engagements it is trained and tested on. An animated 3D replay re-forecasts at every step of a recorded run, so you can compare the predicted futures with the actual one.
 
 [Read the technical report (PDF)](<assets/technical_report.pdf>)
 
@@ -29,19 +29,19 @@ The project has two parts that communicate only through CSV files. The forecaste
 Let $\mathbf r_e,\mathbf v_e$ be the evader's position and velocity, $\mathbf r_p,\mathbf v_p$ the pursuer's, and $\mathbf d$ the evader's destination. Positions are in meters and velocities in meters per second. At a forecast origin $t$, the model observes 21 samples (2 s at 10 Hz) of both agents and predicts the evader's next 30 positions (3 s):
 
 $$
-\bigl\{(\mathbf r_e,\mathbf v_e,\mathbf r_p,\mathbf v_p)_{t-2\,\mathrm{s}},\dots,(\mathbf r_e,\mathbf v_e,\mathbf r_p,\mathbf v_p)_{t},\ \mathbf d\bigr\}
-\;\longmapsto\;
-\bigl\{(\hat{\mathbf r}^{(k)}_{t+0.1},\dots,\hat{\mathbf r}^{(k)}_{t+3},\ \pi_k)\bigr\}_{k=1}^{3},
-\qquad \sum_k \pi_k = 1.
+\left\lbrace \mathbf r_e(\tau),\ \mathbf v_e(\tau),\ \mathbf r_p(\tau),\ \mathbf v_p(\tau),\ \mathbf d \right\rbrace_{\tau=t-2}^{t}
+\quad\longmapsto\quad
+\left\lbrace \hat{\mathbf r}^{(k)}(t+0.1),\ \dots,\ \hat{\mathbf r}^{(k)}(t+3),\ \pi_k \right\rbrace_{k=1}^{3},
+\qquad \sum_{k=1}^{3} \pi_k = 1.
 $$
 
 All inputs are expressed in a frame centered on the evader: the origin is its current position, $x$ points along its horizontal velocity and $z$ is up. The forecast therefore does not depend on where the engagement happens or which way the evader flies. A test checks this invariance.
 
-The model is a small Transformer encoder–decoder (1.29 M parameters) in the style of MultiPath and Wayformer. Three learned mode queries each produce a trajectory, as a correction to constant-velocity extrapolation, plus a score. A winner-takes-all loss trains only the mode closest to the true future, which leaves the other two modes free to cover other plausible manoeuvres. The full architecture is described in [forecaster/README.md](forecaster/README.md#model).
+The model is a small Transformer encoder–decoder (1.29 M parameters) in the style of MultiPath and Wayformer. Three learned mode queries each produce a trajectory, as a correction to constant-velocity extrapolation, along with per-step Laplace uncertainty scales and a score. The softmax of the three scores gives the mode probabilities $\pi_k$. Training uses a winner-takes-all loss: the mode closest to the true future receives the Laplace negative log-likelihood and cross-entropy teaches the probabilities to pick it, which leaves the other two modes free to cover other plausible manoeuvres. The full architecture is described in [forecaster/README.md](forecaster/README.md#model).
 
 ## Results
 
-Forecasts are scored with the best-of-3 errors. For trajectory $k$ with error $e^{(k)}_j=\lVert\hat{\mathbf r}^{(k)}_{t+j\Delta t}-\mathbf r_{e,\,t+j\Delta t}\rVert$ over $J=30$ steps,
+Forecasts are scored with the best-of-3 errors. For trajectory $k$ with error $e^{(k)}_j=\lVert\hat{\mathbf r}^{(k)}(t+j\Delta t)-\mathbf r_e(t+j\Delta t)\rVert$ over $J=30$ steps,
 
 $$
 \mathrm{minADE}=\min_k \frac1J\sum_{j=1}^{J} e^{(k)}_j,\qquad
@@ -54,14 +54,13 @@ The held-out test set has 500 runs the model never saw, giving 126,532 forecast 
   <img src="assets/position_error.jpg" alt="Position error at 1, 2 and 3 seconds ahead for the Transformer and two physics baselines" width="420">
 </p>
 
-| Regime | Model | minFDE (m) | Miss rate (> 10 m) |
-| --- | --- | ---: | ---: |
-| All windows | **Transformer, best of 3** | **1.11** | **2.1%** |
-| | Constant turn | 12.55 | 27.8% |
-| | Constant velocity | 23.53 | 32.0% |
-| Pursuer within 800 m | **Transformer, best of 3** | **2.57** | **5.3%** |
-| | Constant turn | 28.93 | 61.9% |
-| | Constant velocity | 56.42 | 72.2% |
+| Model | minFDE, all (m) | Miss rate, all | minFDE, pursuer near (m) | Miss rate, pursuer near |
+| --- | ---: | ---: | ---: | ---: |
+| **Transformer, best of 3** | **1.11** | **2.1%** | **2.57** | **5.3%** |
+| Constant turn | 12.55 | 27.8% | 28.93 | 61.9% |
+| Constant velocity | 23.53 | 32.0% | 56.42 | 72.2% |
+
+"Pursuer near" means within 800 m, the range at which the evader starts evading. A miss is a 3 s endpoint error above 10 m.
 
 When the pursuer is within the evader's 800 m reaction range, the 3 s endpoint error is about 11× lower than constant turn. The most likely single trajectory also beats both baselines, with a 3 s error of 3.83 m in that regime.
 
