@@ -13,7 +13,7 @@ import pandas as pd
 import yaml
 
 from forecasting.config import load_config
-from forecasting.data import run_path
+from forecasting.data import list_run_ids, run_path
 from forecasting.inference import Predictor
 from forecasting.pipeline import CHECKPOINT
 from forecasting.visualizer import interaction_window, load_run, replay
@@ -39,15 +39,18 @@ def resolve(name: str, runs_dir: Path) -> Path | None:
 
 
 def choose_run(config: dict) -> Path:
-    """Ask for a test run (ones the model never trained on) until a valid one is given."""
-    test: list[int] = sorted(pd.read_csv(config["paths"]["splits"]).query("split == 'test'")["run_id"].astype(int))
-    print(f"Runs the model never saw ({len(test)}): " + ", ".join(f"run_{run_id}.csv" for run_id in test))
+    """Ask for a run the model never trained on (a test run, or one not in the split at all)."""
+    splits = pd.read_csv(config["paths"]["splits"])
+    seen: set[int] = set(splits.loc[splits["split"] != "test", "run_id"].astype(int))
+    on_disk: list[int] = list_run_ids(config["paths"]["runs_dir"])
+    unseen: list[int] = [run_id for run_id in on_disk if run_id not in seen]
+    print(f"Runs the model never saw ({len(unseen)}): " + ", ".join(f"run_{run_id}.csv" for run_id in unseen))
 
     while True:
         name: str = input("Enter the csv file name (e.g. run_1.csv): ")
         path: Path | None = resolve(name, config["paths"]["runs_dir"])
 
-        if path is not None and int(path.stem.removeprefix("run_")) in test:
+        if path is not None and int(path.stem.removeprefix("run_")) in unseen:
             return path
 
         reason = "was used in training or validation" if path is not None else f"was not found in {config['paths']['runs_dir']}"

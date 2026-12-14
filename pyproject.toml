@@ -1,7 +1,5 @@
 # Easiest install: `pip install -r requirements.txt` (same pins). Or, with pip >= 25.1:
-#
-#     python -m pip install --group dev
-#
+# python -m pip install --group dev
 
 [project]
 name = "pursuit-evasion-forecasting"
@@ -10,7 +8,6 @@ description = "Multimodal (top-3) probabilistic trajectory forecasts for a 3D ev
 requires-python = "==3.11.*"   # tested with CPython 3.11.9
 
 [dependency-groups]
-# Tested together on CPython 3.11.9, macOS arm64.
 simulator = [
     "numpy==2.4.6",
     "pandas==3.0.5",

@@ -24,7 +24,7 @@ No model is "the best" in general. The claim this project can support is how the
 
 - **Data:** the simulator writes every run to `data/runs/run_<id>.csv`.
 - **Splits:** `prepare_data.py` assigns **whole runs** to train, valid and test (80/10/10, seeded) and writes `data/runs/splits/splits.csv` (`run_id,split`). This happens before any windows are built.
-- **Left out:** the configured reference run of every invocation (recognised from `point_mass/config.yaml`), the runs in `data.exclude_runs` (legacy runs 1–5, recorded at 15 Hz), duplicate starting states, and anything not sampled at 10 Hz. Each is listed with its reason in `outputs/excluded_runs.csv`.
+- **Left out:** the configured reference run of every invocation (recognised from `point_mass/config.yaml`), the runs in `data.exclude_runs` (the 5 sample runs), duplicate starting states, and anything not sampled at 10 Hz. Each is listed with its reason in `outputs/excluded_runs.csv`.
 - **Uses:** `valid` only picks the stopping epoch, and `test` is used only by `evaluate.py`.
 - **Cache:** a compact float32 copy of the assigned runs goes to `forecaster/cache/runs.npz` and is rebuilt whenever the split changes.
 
@@ -32,19 +32,19 @@ A window is any time step with 2 s of history before it and 3 s of recorded futu
 
 ## Commands (from the repository root)
 
-After cloning, only step 1 is needed before steps 4–6, because the trained model is in `outputs/` and the training cache is rebuilt automatically when missing.
+After cloning, steps 5 and 6 work straight away on the 5 sample runs in `data/runs/`, since the trained model is in `outputs/`. Step 4, or retraining, needs the full dataset and split from steps 1 and 2.
 
 | # | Command | Uses recorded future? |
 | - | --- | --- |
 | 1 | `python point_mass/main.py --runs 5001 --duration 90 --hertz 10 --seed 20261128` | Generates the data (run 6 is the configured case; runs 7–5006 are randomized) |
-| 2 | `python forecaster/prepare_data.py` | No. Only needed for a new split: `splits.csv` is in the repository, so it refuses to overwrite it without `--overwrite`. |
+| 2 | `python forecaster/prepare_data.py --overwrite` | No. After step 1 this rebuilds the exact split the included model used. The `splits.csv` in the repository only covers the 5 sample runs. |
 | 3 | `python forecaster/train.py` | Yes, train and valid runs |
 | 4 | `python forecaster/evaluate.py` | Yes, test runs |
-| 5 | `python forecaster/predict.py --csv data/runs/run_100.csv --time 20.0` | No. Parsing stops at the row for `--time`. |
+| 5 | `python forecaster/predict.py --csv data/runs/run_3.csv --time 20.0` | No. Parsing stops at the row for `--time`. |
 | 6 | `python forecaster/visualize.py` | No for the forecasts. The dashed "actual future" is drawn from the recording for comparison only. |
 
-`visualize.py` works like `point_mass/visualize.py`. It asks whether you want to see a run, lists test runs, opens an animated 3D window for the one you pick, and offers another when you close it. Options:
-- `--run <id>`: open that run directly instead of asking (ids 6–5006; legacy runs 1–5 are recorded at 15 Hz);
+`visualize.py` works like `point_mass/visualize.py`. It asks whether you want to see a run, lists the runs the model never saw, opens an animated 3D window for the one you pick, and offers another when you close it. Options:
+- `--run <id>`: open that run directly instead of asking (1–5 are the sample runs; 6–5006 exist after generating the full dataset);
 - `--speed 2`: play at 2× real time;
 - `--start 20 --end 45`: play this time range in seconds instead of the interaction;
 - `--full`: play the whole run;

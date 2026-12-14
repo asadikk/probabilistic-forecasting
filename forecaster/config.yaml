@@ -11,7 +11,7 @@ data:
   hertz: 10                         # every run must be sampled at this rate
   history_seconds: 2.0              # observed past: evader + pursuer states, both endpoints included
   future_seconds: 3.0               # predicted future of the evader
-  exclude_runs: [1, 2, 3, 4, 5]     # legacy runs (15 Hz, different time limit)
+  exclude_runs: [1, 2, 3, 4, 5]     # the 5 sample runs shipped in the repo (not part of the dataset)
 
 splits:                             # whole runs, assigned before any windowing
   seed: 20261128
