@@ -8,7 +8,7 @@ A probabilistic trajectory forecasting model that predicts where an evading airc
   <img src="assets/run_visual.gif" alt="Animated 3D replay of a recorded run with the three forecast trajectories updating at every step" width="480">
 </p>
 
-The pursuer is drawn in vermillion and the evader in blue. Forecasts #1–#3 are green, amber and pink, thicker and more opaque the more likely they are. The dashed line is the recorded future, the star marks the destination and the cross marks interception. 
+The pursuer is drawn in vermillion and the evader in blue. Forecasts #1–#3 are green, amber and pink, thicker and more opaque the more likely they are. The dashed line is the recorded future, the star marks the destination and the cross marks interception.
 
 ## Repository layout
 
